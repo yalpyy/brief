@@ -59,6 +59,10 @@ def build_edition(date: str | None = None, candidates: list[Candidate] | None = 
     with ThreadPoolExecutor(max_workers=4) as pool:
         stories = [s for s in pool.map(write, enumerate(readable)) if s]
 
+    if not stories:
+        # Boş sayı yayınlama: önceki sayılar sitede kalsın, zamanlayıcı yeniden denesin
+        raise RuntimeError("Hiç haber yazılamadı (LLM sağlayıcılarını ve API anahtarlarını kontrol et)")
+
     # Bir ana haber düştüyse kısa haberlerden terfi ettir
     tops = [s for s in stories if s.kind == "top"]
     briefs = [s for s in stories if s.kind == "brief"]

@@ -97,3 +97,12 @@ def test_llm_falls_back_to_next_provider(monkeypatch):
     monkeypatch.setattr(llm, "_gemini_parse", boom)
     monkeypatch.setattr(llm, "_claude_parse", lambda *a, **k: llm.Selection(picks=[llm.Pick(id="hn-1", reason="r")]))
     assert llm.select(cands(3), 2) == ["hn-1"]
+
+
+def test_empty_edition_is_not_saved(monkeypatch):
+    monkeypatch.setattr(llm, "select", lambda c, want: [x.id for x in c])
+    monkeypatch.setattr(reader, "read_article", lambda url, client=None: "metin " * 200)
+    monkeypatch.setattr(llm, "write_story", lambda c, t, k: None)
+    with pytest.raises(RuntimeError):
+        pipeline.build_edition("2026-12-12", candidates=cands())
+    assert store.load_all() == []
