@@ -25,6 +25,7 @@ from .models import Edition
 log = logging.getLogger(__name__)
 
 API = "https://graph.instagram.com"
+FB_API = "https://graph.facebook.com"
 VERSION = os.getenv("INSTAGRAM_API_VERSION", "v25.0")
 REFRESH_AFTER_DAYS = 7
 
@@ -47,9 +48,37 @@ def _current_token() -> str:
     return os.getenv("INSTAGRAM_ACCESS_TOKEN", "")
 
 
+def _is_facebook_token(token: str) -> bool:
+    """Facebook Login / sistem kullanıcısı anahtarları "EA" ile başlar ve graph.facebook.com kullanır."""
+    return token.startswith("EA")
+
+
+def _resolve_target(client: httpx.Client, token: str) -> tuple[str, str]:
+    """(api kökü, hesap yolu) döndürür. Instagram anahtarında "me", Facebook anahtarında IG kullanıcı id'si."""
+    if not _is_facebook_token(token):
+        return API, "me"
+    ig_id = os.getenv("INSTAGRAM_USER_ID", "").strip()
+    if not ig_id:
+        for path in ("me/accounts", "me/assigned_pages"):
+            r = client.get(f"{FB_API}/{VERSION}/{path}",
+                           params={"fields": "instagram_business_account", "access_token": token})
+            if r.status_code < 400:
+                for page in r.json().get("data", []):
+                    if page.get("instagram_business_account"):
+                        ig_id = page["instagram_business_account"]["id"]
+                        break
+            if ig_id:
+                break
+    if not ig_id:
+        raise RuntimeError("Facebook anahtarı için Instagram hesabı bulunamadı; INSTAGRAM_USER_ID tanımlayın")
+    return FB_API, ig_id
+
+
 def _maybe_refresh(client: httpx.Client) -> str:
     """Anahtar 7 günden eskiyse yenile (Instagram anahtarları 60 gün geçerli)."""
     token = _current_token()
+    if _is_facebook_token(token):
+        return token
     f = _token_file()
     saved_at = None
     if f.exists():
@@ -71,16 +100,17 @@ def _maybe_refresh(client: httpx.Client) -> str:
     return token
 
 
-def _post(client: httpx.Client, path: str, token: str, **data) -> dict:
-    r = client.post(f"{API}/{VERSION}/{path}", data={**data, "access_token": token})
+def _post(client: httpx.Client, path: str, token: str, api: str = API, **data) -> dict:
+    r = client.post(f"{api}/{VERSION}/{path}", data={**data, "access_token": token})
     if r.status_code >= 400:
         raise RuntimeError(f"Instagram API hatası {r.status_code}: {r.text[:300]}")
     return r.json()
 
 
-def _wait_ready(client: httpx.Client, container_id: str, token: str, tries: int = 10, delay: int = 30) -> None:
+def _wait_ready(client: httpx.Client, container_id: str, token: str, tries: int = 10, delay: int = 30,
+                api: str = API) -> None:
     for _ in range(tries):
-        r = client.get(f"{API}/{VERSION}/{container_id}", params={"fields": "status_code", "access_token": token})
+        r = client.get(f"{api}/{VERSION}/{container_id}", params={"fields": "status_code", "access_token": token})
         status = r.json().get("status_code")
         if status == "FINISHED":
             return
@@ -99,15 +129,16 @@ def publish(ed: Edition, image_count: int, caption: str) -> str:
     base = f"{settings.site_url}/instagram/{ed.date}"
     with httpx.Client(timeout=60) as client:
         token = _maybe_refresh(client)
+        api, who = _resolve_target(client, token)
         children = []
         for i in range(1, min(image_count, 10) + 1):
-            res = _post(client, "me/media", token, image_url=f"{base}/{i:02d}.jpg", is_carousel_item="true")
+            res = _post(client, f"{who}/media", token, api, image_url=f"{base}/{i:02d}.jpg", is_carousel_item="true")
             children.append(res["id"])
         for cid in children:
-            _wait_ready(client, cid, token, tries=6, delay=10)
-        carousel = _post(client, "me/media", token, media_type="CAROUSEL", children=",".join(children), caption=caption)
-        _wait_ready(client, carousel["id"], token)
-        res = _post(client, "me/media_publish", token, creation_id=carousel["id"])
+            _wait_ready(client, cid, token, tries=6, delay=10, api=api)
+        carousel = _post(client, f"{who}/media", token, api, media_type="CAROUSEL", children=",".join(children), caption=caption)
+        _wait_ready(client, carousel["id"], token, api=api)
+        res = _post(client, f"{who}/media_publish", token, api, creation_id=carousel["id"])
     marker.parent.mkdir(parents=True, exist_ok=True)
     marker.write_text(json.dumps({"media_id": res["id"], "at": datetime.now(timezone.utc).isoformat()}))
     log.info("Instagram: sayı #%d paylaşıldı (%s)", ed.number, res["id"])
