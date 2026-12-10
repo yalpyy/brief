@@ -49,7 +49,7 @@ def _current_token() -> str:
 
 
 def _is_facebook_token(token: str) -> bool:
-    """Facebook Login / sistem kullanıcısı anahtarları "EA" ile başlar ve graph.facebook.com kullanır."""
+    """Unified Login / Facebook Login anahtarları "EA" ile başlar ve graph.facebook.com kullanır."""
     return token.startswith("EA")
 
 
@@ -58,6 +58,12 @@ def _resolve_target(client: httpx.Client, token: str) -> tuple[str, str]:
     if not _is_facebook_token(token):
         return API, "me"
     ig_id = os.getenv("INSTAGRAM_USER_ID", "").strip()
+    if not ig_id:
+        # Unified Login: sistem kullanıcısı anahtarı, paylaşılan IG hesapları burada listelenir
+        r = client.get(f"{FB_API}/{VERSION}/me/assigned_instagram_accounts",
+                       params={"fields": "id,username", "access_token": token})
+        if r.status_code < 400 and r.json().get("data"):
+            ig_id = r.json()["data"][0]["id"]
     if not ig_id:
         for path in ("me/accounts", "me/assigned_pages"):
             r = client.get(f"{FB_API}/{VERSION}/{path}",
