@@ -66,4 +66,4 @@ Her sabah `https://brief.yalpyy.dev/instagram/<tarih>/` altında 8 görsel (kapa
 - Özetler kaynak metinden kopyalanmaz, kendi cümlelerimizle ve kısa yazılır. Her haber orijinal kaynağa bağlantı verir.
 - Haber görseli kullanılmaz. Instagram görselleri yalnızca metin ve kendi tasarım öğelerimizden oluşur.
 - Sitede yapay zekâ desteği açıkça belirtilir.
-- Gizlilik/KVKK metni (`/gizlilik/`) taslaktır. Köşeli parantezli alanlar doldurulmalı ve yayından önce gözden geçirilmeli.
+- Gizlilik/KVKK metni `/gizlilik/` sayfasındadır.
