@@ -107,6 +107,9 @@ def cmd_schedule() -> None:
 
 def main() -> None:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s: %(message)s")
+    # httpx istek URL'lerini INFO seviyesinde yazar; GET isteklerinde erişim anahtarı loglara düşmesin
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+    logging.getLogger("httpcore").setLevel(logging.WARNING)
     args = sys.argv[1:] or ["run"]
     cmd, rest = args[0], args[1:]
     if cmd == "run":
