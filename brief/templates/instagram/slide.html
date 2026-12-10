@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1350px}
+body{background:#faf6f0;color:#2a1e17;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  display:flex;flex-direction:column;padding:84px 88px 72px;position:relative;overflow:hidden}
+body:before{content:"";position:absolute;right:-180px;top:-180px;width:520px;height:520px;border-radius:50%;background:#f3e3d3}
+.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,"Noto Serif",Georgia,"DejaVu Serif",serif}
+.top{display:flex;justify-content:space-between;align-items:center;position:relative}
+.logo{font-weight:700;font-size:64px;letter-spacing:-.02em}
+.logo span{color:#b8621b}
+.meta{font-size:28px;color:#6b5b4e;text-align:right;line-height:1.35}
+.main{flex:1;display:flex;flex-direction:column;justify-content:center;position:relative}
+.cover-title{font-size:92px;line-height:1.05;font-weight:700;letter-spacing:-.025em;margin-bottom:44px}
+ol{list-style:none;counter-reset:n}
+ol li{counter-increment:n;display:flex;gap:26px;font-size:var(--fs,36px);line-height:1.28;padding:20px 0;border-top:2px solid #e8dfd3}
+ol li:before{content:counter(n);color:#b8621b;font-weight:700;min-width:30px;font-family:Georgia,serif}
+.tagrow{display:flex;gap:18px;align-items:center;margin-bottom:34px}
+.tag{font-size:26px;font-weight:700;letter-spacing:.04em;color:#b8621b;background:#f3e3d3;padding:8px 20px;border-radius:99px}
+.count{font-size:26px;color:#6b5b4e}
+h1{font-size:var(--hs,72px);line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-bottom:38px}
+p.sum{font-size:var(--ss,36px);line-height:1.45;color:#3d2f25}
+.why{margin-top:36px;padding:24px 30px;border-left:8px solid #b8621b;background:#fffdf9;font-size:31px;line-height:1.4}
+.why b{color:#b8621b;display:block;font-size:24px;letter-spacing:.08em;text-transform:uppercase;margin-bottom:6px}
+.bottom{display:flex;justify-content:space-between;align-items:center;font-size:28px;color:#6b5b4e;border-top:2px solid #2a1e17;padding-top:28px;position:relative}
+.bottom b{color:#2a1e17}
+.cta{font-size:76px;line-height:1.1;font-weight:700;letter-spacing:-.02em;margin-bottom:34px}
+.cta-sub{font-size:38px;line-height:1.4;color:#3d2f25}
+.url{margin-top:48px;display:inline-block;background:#2a1e17;color:#faf6f0;font-size:40px;font-weight:700;padding:22px 36px;border-radius:16px}
+</style></head>
+<body>
+<div class="top"><div class="logo serif">brief<span>.</span></div><div class="meta">Sayı #{{ ed.number }}<br>{{ date_h }}</div></div>
+<div class="main">
+{% if kind == "cover" %}
+  <div class="cover-title serif">{{ cover_title }}</div>
+  <ol style="--fs:{{ list_fs }}px">{% for s in stories %}<li>{{ s.short_tr }}</li>{% endfor %}</ol>
+{% elif kind == "story" %}
+  <div class="tagrow"><span class="tag">{{ s.tag }}</span><span class="count">{{ idx }}/{{ total }}</span></div>
+  <h1 class="serif" style="--hs:{{ hs }}px">{{ s.title_tr }}</h1>
+  <p class="sum" style="--ss:{{ ss }}px">{{ s.summary_tr }}</p>
+  {% if s.why_tr %}<div class="why"><b>Neden önemli?</b>{{ s.why_tr }}</div>{% endif %}
+{% else %}
+  <div class="cta serif">Her sabah, kahvenden önce.</div>
+  <div class="cta-sub">Günün yapay zekâ ve teknoloji gündemi, kaynaklarıyla birlikte sitede. Kısa haberler ve tüm linkler için:</div>
+  <div><span class="url">{{ host }}</span></div>
+{% endif %}
+</div>
+<div class="bottom">
+{% if kind == "cover" %}<span>Kaydır →</span><b>{{ host }}</b>
+{% elif kind == "story" %}<span>Kaynak: <b>{{ s.domain }}</b></span><span>{{ host }}</span>
+{% else %}<span>Takipte kal</span><b>{{ host }}</b>{% endif %}
+</div>
+</body></html>

@@ -1,0 +1,42 @@
+# Coolify: "Docker Compose" kaynağı olarak ekle. Ortam değişkenlerini Coolify arayüzünden gir.
+# Alan adı (brief.yalpyy.dev) "web" servisine atanır; HTTPS'i Coolify'ın proxy'si (Traefik/Caddy) sağlar.
+services:
+  worker:
+    build: .
+    restart: unless-stopped
+    environment:
+      - LLM_PROVIDERS=${LLM_PROVIDERS:-gemini,claude}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - GEMINI_WRITER_MODEL=${GEMINI_WRITER_MODEL:-gemini-flash-latest}
+      - GEMINI_SELECTOR_MODEL=${GEMINI_SELECTOR_MODEL:-gemini-flash-latest}
+      - ANTHROPIC_API_KEY=${ANTHROPIC_API_KEY:-}
+      - BRIEF_WRITER_MODEL=${BRIEF_WRITER_MODEL:-claude-haiku-5-5}
+      - BRIEF_SELECTOR_MODEL=${BRIEF_SELECTOR_MODEL:-claude-haiku-5-5}
+      - BRIEF_SITE_URL=${BRIEF_SITE_URL:-https://brief.yalpyy.dev}
+      - BRIEF_TIMEZONE=${BRIEF_TIMEZONE:-Europe/Istanbul}
+      - BRIEF_RUN_AT=${BRIEF_RUN_AT:-06:15}
+      - BRIEF_INSTAGRAM=${BRIEF_INSTAGRAM:-}
+      - EMAIL_ENABLED=${EMAIL_ENABLED:-false}
+      - EMAIL_PROVIDER=${EMAIL_PROVIDER:-smtp}
+      - EMAIL_FROM=${EMAIL_FROM:-}
+      - SMTP_HOST=${SMTP_HOST:-}
+      - SMTP_PORT=${SMTP_PORT:-587}
+      - SMTP_USER=${SMTP_USER:-}
+      - SMTP_PASSWORD=${SMTP_PASSWORD:-}
+      - RESEND_API_KEY=${RESEND_API_KEY:-}
+    volumes:
+      - brief-data:/data
+      - brief-public:/public
+
+  web:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    command: caddy file-server --root /public --listen :80
+    volumes:
+      - brief-public:/public:ro
+    expose:
+      - "80"
+
+volumes:
+  brief-data:
+  brief-public:

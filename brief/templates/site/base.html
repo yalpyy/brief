@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="{{ t.lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }}</title>
+<meta name="description" content="{{ description }}">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#faf6f0">
+<link rel="canonical" href="{{ site_url }}{{ path }}">
+<link rel="alternate" hreflang="tr" href="{{ site_url }}{{ alt_tr }}">
+<link rel="alternate" hreflang="en" href="{{ site_url }}{{ alt_en }}">
+<link rel="alternate" type="application/rss+xml" title="brief." href="{{ site_url }}{{ home }}rss.xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="brief.">
+<meta property="og:title" content="{{ title }}">
+<meta property="og:description" content="{{ description }}">
+<meta property="og:url" content="{{ site_url }}{{ path }}">
+{% if og_image %}<meta property="og:image" content="{{ site_url }}{{ og_image }}">
+<meta name="twitter:card" content="summary_large_image">{% endif %}
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header class="site"><div class="wrap">
+  <a class="logo" href="{{ home }}">brief<span>.</span></a>
+  <nav>
+    <a href="{{ home }}{{ 'arsiv/' if t.lang == 'tr' else 'archive/' }}">{{ t.archive }}</a>
+    <a href="{{ home }}rss.xml">{{ t.rss }}</a>
+    <a href="{{ alt_en if t.lang == 'tr' else alt_tr }}" hreflang="{{ 'en' if t.lang == 'tr' else 'tr' }}">{{ t.switch }}</a>
+  </nav>
+</div></header>
+<main class="wrap">
+{% block main %}{% endblock %}
+</main>
+<footer class="site"><div class="wrap">
+  <a href="{{ home }}{{ 'arsiv/' if t.lang == 'tr' else 'archive/' }}">{{ t.archive }}</a>
+  <a href="{{ home }}{{ 'gizlilik/' if t.lang == 'tr' else 'privacy/' }}">{{ t.privacy }}</a>
+  <a href="{{ home }}rss.xml">{{ t.rss }}</a>
+  {% if instagram %}<a href="https://www.instagram.com/{{ instagram }}/">Instagram</a>{% endif %}
+  <p>{{ t.ai_note }}</p>
+  <p>© {{ year }} brief. · brief.yalpyy.dev</p>
+</div></footer>
+</body>
+</html>

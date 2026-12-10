@@ -1,0 +1,63 @@
+# brief. haber kaynakları. Yeni kaynak eklemek için bir [[rss]] bloğu ekle.
+# weight: seçimde kaynağa verilen öncelik (1 = normal, 2 = yüksek).
+
+[hackernews]
+enabled = true
+min_score = 60        # bu puanın altındaki HN hikâyeleri elenir
+max_items = 80        # top stories listesinden kaç tane taransın
+
+[[rss]]
+name = "OpenAI"
+url = "https://openai.com/news/rss.xml"
+weight = 2
+
+[[rss]]
+name = "Google AI"
+url = "https://blog.google/technology/ai/rss/"
+weight = 2
+
+[[rss]]
+name = "Google DeepMind"
+url = "https://deepmind.google/blog/rss.xml"
+weight = 2
+
+[[rss]]
+name = "Hugging Face"
+url = "https://huggingface.co/blog/feed.xml"
+weight = 1
+
+[[rss]]
+name = "TechCrunch AI"
+url = "https://techcrunch.com/category/artificial-intelligence/feed/"
+weight = 1
+
+[[rss]]
+name = "The Verge AI"
+url = "https://www.theverge.com/rss/ai-artificial-intelligence/index.xml"
+weight = 1
+
+[[rss]]
+name = "Ars Technica"
+url = "https://feeds.arstechnica.com/arstechnica/technology-lab"
+weight = 1
+
+[[rss]]
+name = "MIT Technology Review"
+url = "https://www.technologyreview.com/topic/artificial-intelligence/feed"
+weight = 1
+
+[[rss]]
+name = "Simon Willison"
+url = "https://simonwillison.net/atom/everything/"
+weight = 1
+
+# --- Türkiye ---
+[[rss]]
+name = "Webrazzi"
+url = "https://webrazzi.com/feed/"
+weight = 1
+
+[[rss]]
+name = "Webtekno"
+url = "https://www.webtekno.com/rss.xml"
+weight = 1

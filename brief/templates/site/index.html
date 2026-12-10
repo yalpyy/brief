@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block main %}
+<section class="hero">
+  <p class="slogan">{{ t.slogan }}</p>
+  <p class="desc">{{ t.desc }}</p>
+  <div class="notice">{{ t.subscribe_soon }}</div>
+</section>
+{% if ed %}{% include "_edition.html" %}{% endif %}
+{% if earlier %}
+<h2 class="section">{{ t.earlier }}</h2>
+<ul class="archive-list">
+{% for e in earlier %}<li><div class="kicker">{{ t.issue }} #{{ e.number }} · {{ e.date_h }}</div><a class="t" href="{{ e.href }}">{{ e.lead }}</a></li>
+{% endfor %}</ul>
+{% endif %}
+{% endblock %}

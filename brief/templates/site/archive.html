@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block main %}
+<div class="edition-head"><div class="kicker">{{ t.editions_count.format(n=items|length) }}</div><h1>{{ t.archive }}</h1></div>
+<ul class="archive-list">
+{% for e in items %}<li><div class="kicker">{{ t.issue }} #{{ e.number }} · {{ e.date_h }}</div><a class="t" href="{{ e.href }}">{{ e.lead }}</a>{% if e.more %}<div class="muted">{{ e.more }}</div>{% endif %}</li>
+{% endfor %}</ul>
+{% endblock %}

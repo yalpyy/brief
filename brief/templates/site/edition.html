@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block main %}
+{% include "_edition.html" %}
+<div class="pager">
+  <span>{% if prev %}<a href="{{ prev }}">← {{ t.prev }}</a>{% endif %}</span>
+  <span>{% if next %}<a href="{{ next }}">{{ t.next }} →</a>{% endif %}</span>
+</div>
+{% endblock %}
