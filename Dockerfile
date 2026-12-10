@@ -1,9 +1,9 @@
-# Haber üretici (worker): Python + Playwright Chromium (Instagram görselleri için)
-FROM python:3.12-slim-bookworm
+# Haber üretici (worker): Python + Playwright Chromium (Instagram görselleri için).
+# Resmî Playwright imajı tarayıcıları ve sistem bağımlılıklarını hazır getirir.
+FROM mcr.microsoft.com/playwright/python:v1.65.3-noble
 
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 TZ=Europe/Istanbul \
-    BRIEF_DATA_DIR=/data BRIEF_PUBLIC_DIR=/public \
-    PLAYWRIGHT_BROWSERS_PATH=/ms-playwright
+    BRIEF_DATA_DIR=/data BRIEF_PUBLIC_DIR=/public
 
 # Türkçe karakterleri düzgün gösteren fontlar (Inter + Noto Serif)
 RUN apt-get update && apt-get install -y --no-install-recommends fonts-inter fonts-noto-core tzdata \
@@ -11,10 +11,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends fonts-inter fon
 
 WORKDIR /app
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt \
-    && python -m playwright install --with-deps chromium \
-    && rm -rf /var/lib/apt/lists/*
+RUN python3 -m pip install --no-cache-dir --break-system-packages -r requirements.txt
 COPY brief ./brief
 COPY sources.toml .
 
-CMD ["python", "-m", "brief", "schedule"]
+CMD ["python3", "-m", "brief", "schedule"]
