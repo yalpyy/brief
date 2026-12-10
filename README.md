@@ -55,7 +55,9 @@ Veriler `brief-data` volume'ünde (sayı JSON'ları), site `brief-public` volume
 
 ## Instagram
 
-Her sabah `https://brief.yalpyy.dev/instagram/<tarih>/` altında 8 görsel (kapak, 6 haber, kapanış) ve `caption.txt` hazır olur. Şimdilik bunları elle paylaşıyoruz. Otomatik paylaşım için Instagram Graph API (Business hesabı ve Facebook sayfası gerekir) sonraki aşamada eklenecek.
+Her sabah `https://brief.yalpyy.dev/instagram/<tarih>/` altında 8 görsel (PNG ve JPEG: kapak, 6 haber, kapanış) ve `caption.txt` üretilir.
+
+**Otomatik paylaşım:** `INSTAGRAM_ACCESS_TOKEN` tanımlıysa sistem, sayı hazır olunca carousel'i resmî Instagram API'si (graph.instagram.com) üzerinden paylaşır. Anahtar Meta geliştirici panelinden, Instagram ürünü eklenmiş bir uygulamada "Generate access token" ile alınır (izinler: `instagram_business_basic`, `instagram_business_content_publish`). Anahtar 60 gün geçerlidir; sistem 7 günde bir kendisi yeniler. Elle paylaşmak için: `python3 -m brief instagram-publish [tarih]`. Aynı gün ikinci kez paylaşım yapılmaz.
 
 ## Kaynak eklemek
 

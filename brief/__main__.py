@@ -2,7 +2,8 @@
 
   python -m brief run         # sayıyı üret + siteyi kur + Instagram görselleri (+ e-posta açıksa gönder)
   python -m brief build       # sadece siteyi yeniden üret
-  python -m brief instagram [YYYY-MM-DD]
+  python -m brief instagram [YYYY-MM-DD]          # görselleri yeniden üret
+  python -m brief instagram-publish [YYYY-MM-DD]  # Instagram'a paylaş
   python -m brief sample      # API anahtarı olmadan örnek sayı ile siteyi dene
   python -m brief schedule    # her gün BRIEF_RUN_AT saatinde run (Docker'da varsayılan)
 """
@@ -29,8 +30,33 @@ def cmd_run(date: str | None = None) -> None:
     except Exception as e:  # noqa: BLE001
         log.error("Instagram görselleri üretilemedi: %s", e)
     site.build()
+    _publish_instagram(ed)
     mailer.send_edition(ed, html="", text="", recipients=[], subject=f"brief. #{ed.number}")
     log.info("Tamam: %s/sayi/%s/", settings.site_url, ed.date)
+
+
+def _publish_instagram(ed) -> None:
+    from . import ig_publish, instagram
+
+    if not ig_publish.enabled():
+        log.info("Instagram otomatik paylaşım kapalı (INSTAGRAM_ACCESS_TOKEN yok)")
+        return
+    try:
+        ig_publish.publish(ed, instagram.image_count(ed), instagram.caption(ed))
+    except Exception as e:  # noqa: BLE001
+        log.error("Instagram paylaşımı başarısız: %s", e)
+
+
+def cmd_instagram_publish(date: str | None = None) -> None:
+    eds = store.load_all()
+    ed = next((e for e in eds if e.date == date), None) if date else (eds[0] if eds else None)
+    if not ed:
+        sys.exit("Sayı bulunamadı")
+    from . import ig_publish, instagram
+
+    if not ig_publish.enabled():
+        sys.exit("INSTAGRAM_ACCESS_TOKEN tanımlı değil")
+    print(ig_publish.publish(ed, instagram.image_count(ed), instagram.caption(ed)))
 
 
 def cmd_instagram(date: str | None = None) -> None:
@@ -89,6 +115,8 @@ def main() -> None:
         site.build()
     elif cmd == "instagram":
         cmd_instagram(rest[0] if rest else None)
+    elif cmd == "instagram-publish":
+        cmd_instagram_publish(rest[0] if rest else None)
     elif cmd == "sample":
         cmd_sample()
     elif cmd == "schedule":

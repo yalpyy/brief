@@ -31,7 +31,7 @@ class Settings:
     run_at: str = os.getenv("BRIEF_RUN_AT", "06:15")
     top_count: int = int(os.getenv("BRIEF_TOP_COUNT", "6"))
     brief_count: int = int(os.getenv("BRIEF_BRIEF_COUNT", "4"))
-    instagram: str = os.getenv("BRIEF_INSTAGRAM", "")
+    instagram: str = os.getenv("BRIEF_INSTAGRAM", "brief.bulten")
     data_dir: Path = Path(os.getenv("BRIEF_DATA_DIR", str(ROOT / "data")))
     public_dir: Path = Path(os.getenv("BRIEF_PUBLIC_DIR", str(ROOT / "public")))
     email_enabled: bool = _bool("EMAIL_ENABLED", False)

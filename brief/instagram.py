@@ -80,7 +80,13 @@ def render(ed: Edition, out_dir: Path | None = None) -> Path:
         for i, html in enumerate(pages, 1):
             page.set_content(html, wait_until="load")
             page.screenshot(path=str(out / f"{i:02d}.png"), full_page=False)
+            # Instagram API yalnızca JPEG kabul ediyor
+            page.screenshot(path=str(out / f"{i:02d}.jpg"), full_page=False, type="jpeg", quality=92)
         browser.close()
     (out / "caption.txt").write_text(caption(ed), encoding="utf-8")
     log.info("Instagram: %d görsel → %s", len(pages), out)
     return out
+
+
+def image_count(ed: Edition) -> int:
+    return len(ed.top) + 2  # kapak + haberler + kapanış
