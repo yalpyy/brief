@@ -6,7 +6,8 @@
 <title>{{ title }}</title>
 <meta name="description" content="{{ description }}">
 <meta name="color-scheme" content="light dark">
-<meta name="theme-color" content="#faf6f0">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
 <link rel="canonical" href="{{ site_url }}{{ path }}">
 <link rel="alternate" hreflang="tr" href="{{ site_url }}{{ alt_tr }}">
 <link rel="alternate" hreflang="en" href="{{ site_url }}{{ alt_en }}">
@@ -21,23 +22,28 @@
 <link rel="stylesheet" href="/static/style.css">
 </head>
 <body>
-<header class="site"><div class="wrap">
+{% set archive_href = home ~ ('arsiv/' if t.lang == 'tr' else 'archive/') %}
+{% set privacy_href = home ~ ('gizlilik/' if t.lang == 'tr' else 'privacy/') %}
+<nav class="global"><div class="wrap">
   <a class="logo" href="{{ home }}">brief<span>.</span></a>
-  <nav>
-    <a href="{{ home }}{{ 'arsiv/' if t.lang == 'tr' else 'archive/' }}">{{ t.archive }}</a>
-    <a href="{{ home }}rss.xml">{{ t.rss }}</a>
+  <div class="menu">
+    <a href="{{ archive_href }}">{{ t.archive }}</a>
+    <a class="opt" href="{{ home }}rss.xml">{{ t.rss }}</a>
+    {% if instagram %}<a class="opt" href="https://www.instagram.com/{{ instagram }}/">Instagram</a>{% endif %}
     <a href="{{ alt_en if t.lang == 'tr' else alt_tr }}" hreflang="{{ 'en' if t.lang == 'tr' else 'tr' }}">{{ t.switch }}</a>
-  </nav>
-</div></header>
-<main class="wrap">
+  </div>
+</div></nav>
+<main>
 {% block main %}{% endblock %}
 </main>
-<footer class="site"><div class="wrap">
-  <a href="{{ home }}{{ 'arsiv/' if t.lang == 'tr' else 'archive/' }}">{{ t.archive }}</a>
-  <a href="{{ home }}{{ 'gizlilik/' if t.lang == 'tr' else 'privacy/' }}">{{ t.privacy }}</a>
-  <a href="{{ home }}rss.xml">{{ t.rss }}</a>
-  {% if instagram %}<a href="https://www.instagram.com/{{ instagram }}/">Instagram</a>{% endif %}
+<footer class="global"><div class="wrap">
   <p>{{ t.ai_note }}</p>
+  <div class="row">
+    <a href="{{ archive_href }}">{{ t.archive }}</a>
+    <a href="{{ privacy_href }}">{{ t.privacy }}</a>
+    <a href="{{ home }}rss.xml">{{ t.rss }}</a>
+    {% if instagram %}<a href="https://www.instagram.com/{{ instagram }}/">Instagram</a>{% endif %}
+  </div>
   <p>© {{ year }} brief. · brief.yalpyy.dev</p>
 </div></footer>
 </body>

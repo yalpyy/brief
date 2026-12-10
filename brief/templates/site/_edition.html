@@ -1,39 +1,45 @@
-<div class="edition-head">
-  <div class="kicker">{{ t.issue }} #{{ ed.number }} · {{ date_h }} · {{ t.read_time }}</div>
-  {% if headline %}<h1>{{ headline }}</h1>{% endif %}
-</div>
-<h2 class="section">{{ t.toc }}</h2>
-<ol class="toc">
-{% for s in ed.stories %}<li><a href="#h{{ loop.index }}">{{ s['short_' ~ t.lang] }}</a></li>
-{% endfor %}</ol>
+<section class="alt" id="sayi"><div class="narrow">
+  <h2 class="section-title">{{ t.toc }}</h2>
+  <ol class="toc">
+  {% for s in ed.stories %}<li><a href="#h{{ loop.index }}">{{ s['short_' ~ t.lang] }}</a></li>
+  {% endfor %}</ol>
+</div></section>
 
-<h2 class="section">{{ t.top }}</h2>
-{% for s in ed.top %}
-<article class="story" id="h{{ loop.index }}">
-  <span class="tag">{{ s.tag }}</span>
-  <h3>{{ s['title_' ~ t.lang] }}</h3>
-  <p>{{ s['summary_' ~ t.lang] }}</p>
-  {% if s['why_' ~ t.lang] %}<p class="why"><b>{{ t.why }}</b> {{ s['why_' ~ t.lang] }}</p>{% endif %}
-  <div class="links"><a href="{{ s.url }}" rel="noopener">{{ t.source }}: {{ s.domain }}</a>{% if s.hn_url %}<a href="{{ s.hn_url }}" rel="noopener">{{ t.discussion }}</a>{% endif %}</div>
-</article>
-{% endfor %}
+<section class="plain"><div class="narrow">
+  <h2 class="section-title">{{ t.top }}</h2>
+  {% for s in ed.top %}
+  <article class="card" id="h{{ loop.index }}" style="background:var(--bg-alt)">
+    <div class="tag">{{ s.tag }}</div>
+    <h3>{{ s['title_' ~ t.lang] }}</h3>
+    <p>{{ s['summary_' ~ t.lang] }}</p>
+    {% if s['why_' ~ t.lang] %}<div class="why" style="background:var(--card)"><b>{{ t.why }}</b>{{ s['why_' ~ t.lang] }}</div>{% endif %}
+    <div class="links"><a href="{{ s.url }}" rel="noopener">{{ s.domain }}</a>{% if s.hn_url %}<a href="{{ s.hn_url }}" rel="noopener">{{ t.discussion }}</a>{% endif %}</div>
+  </article>
+  {% endfor %}
+</div></section>
 
 {% if ed.briefs %}
-<h2 class="section">{{ t.briefs }}</h2>
-{% for s in ed.briefs %}
-<article class="story brief" id="h{{ ed.top|length + loop.index }}">
-  <span class="tag">{{ s.tag }}</span>
-  <h3>{{ s['title_' ~ t.lang] }}</h3>
-  <p>{{ s['summary_' ~ t.lang] }}</p>
-  <div class="links"><a href="{{ s.url }}" rel="noopener">{{ t.source }}: {{ s.domain }}</a>{% if s.hn_url %}<a href="{{ s.hn_url }}" rel="noopener">{{ t.discussion }}</a>{% endif %}</div>
-</article>
-{% endfor %}
+<section class="alt"><div class="wrap">
+  <h2 class="section-title center">{{ t.briefs }}</h2>
+  <div class="grid">
+  {% for s in ed.briefs %}
+  <article class="card" id="h{{ ed.top|length + loop.index }}">
+    <div class="tag">{{ s.tag }}</div>
+    <h3>{{ s['title_' ~ t.lang] }}</h3>
+    <p>{{ s['summary_' ~ t.lang] }}</p>
+    <div class="links"><a href="{{ s.url }}" rel="noopener">{{ s.domain }}</a>{% if s.hn_url %}<a href="{{ s.hn_url }}" rel="noopener">HN</a>{% endif %}</div>
+  </article>
+  {% endfor %}
+  </div>
+</div></section>
 {% endif %}
 
 {% if ed.also %}
-<h2 class="section">{{ t.also }}</h2>
-<p class="muted">{{ t.also_note }}</p>
-<ul class="also">
-{% for l in ed.also %}<li><a href="{{ l.url }}" rel="noopener">{{ l.title }}</a> <span class="muted">({{ l.domain }}{% if l.hn_url %} · <a href="{{ l.hn_url }}">HN</a>{% endif %})</span></li>
-{% endfor %}</ul>
+<section class="plain"><div class="narrow">
+  <h2 class="section-title">{{ t.also }}</h2>
+  <p class="section-lead">{{ t.also_note }}</p>
+  <ul class="also">
+  {% for l in ed.also %}<li><a href="{{ l.url }}" rel="noopener">{{ l.title }}</a><br><span class="d">{{ l.domain }}{% if l.hn_url %} · <a href="{{ l.hn_url }}">HN</a>{% endif %}</span></li>
+  {% endfor %}</ul>
+</div></section>
 {% endif %}

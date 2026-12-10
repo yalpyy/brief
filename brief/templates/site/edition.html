@@ -1,8 +1,12 @@
 {% extends "base.html" %}
 {% block main %}
+<section class="hero issue">
+  <p class="eyebrow">{{ t.issue }} #{{ ed.number }} · {{ date_h }} · {{ t.read_time }}</p>
+  <h1>{{ headline }}</h1>
+</section>
 {% include "_edition.html" %}
-<div class="pager">
-  <span>{% if prev %}<a href="{{ prev }}">← {{ t.prev }}</a>{% endif %}</span>
-  <span>{% if next %}<a href="{{ next }}">{{ t.next }} →</a>{% endif %}</span>
-</div>
+<section class="plain" style="padding-top:0"><div class="narrow pager">
+  <span>{% if prev %}<a href="{{ prev }}">‹ {{ t.prev }}</a>{% endif %}</span>
+  <span>{% if next %}<a href="{{ next }}">{{ t.next }} ›</a>{% endif %}</span>
+</div></section>
 {% endblock %}

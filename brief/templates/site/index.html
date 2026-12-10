@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% block main %}
 <section class="hero">
-  <p class="slogan">{{ t.slogan }}</p>
-  <p class="desc">{{ t.desc }}</p>
-  <div class="notice">{{ t.subscribe_soon }}</div>
+  {% if ed %}<p class="eyebrow">{{ t.issue }} #{{ ed.number }} · {{ date_h }}</p>{% endif %}
+  <h1>{{ t.slogan }}</h1>
+  <p class="sub">{{ t.desc }}</p>
+  <div class="ctas">
+    {% if ed %}<a class="btn" href="#sayi">{{ t.read_cta }}</a>{% endif %}
+    <a class="more" href="{{ home }}{{ 'arsiv/' if t.lang == 'tr' else 'archive/' }}">{{ t.archive }}</a>
+  </div>
+  <p class="note">{{ t.subscribe_soon }}</p>
 </section>
 {% if ed %}{% include "_edition.html" %}{% endif %}
 {% if earlier %}
-<h2 class="section">{{ t.earlier }}</h2>
-<ul class="archive-list">
-{% for e in earlier %}<li><div class="kicker">{{ t.issue }} #{{ e.number }} · {{ e.date_h }}</div><a class="t" href="{{ e.href }}">{{ e.lead }}</a></li>
-{% endfor %}</ul>
+<section class="alt"><div class="wrap">
+  <h2 class="section-title center">{{ t.earlier }}</h2>
+  <div class="tiles">
+  {% for e in earlier %}<a class="tile" href="{{ e.href }}"><div class="k">{{ t.issue }} #{{ e.number }} · {{ e.date_h }}</div><div class="t">{{ e.lead }}</div><div class="m">{{ e.more }}</div></a>
+  {% endfor %}</div>
+</div></section>
 {% endif %}
 {% endblock %}

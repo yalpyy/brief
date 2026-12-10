@@ -1,6 +1,7 @@
 {% extends "base.html" %}
 {% block main %}
-<div class="edition-head"><h1>{{ t.privacy }}</h1></div>
+<section class="hero issue"><h1>{{ t.privacy }}</h1></section>
+<section class="plain" style="padding-top:0"><div class="narrow prose">
 {% if t.lang == "tr" %}
 <p><b>KVKK aydınlatma metni.</b> brief., brief.yalpyy.dev adresinde yayınlanan bağımsız bir bültendir. Veri sorumlusu: Alp Yavuzyılmaz (softcorptr@gmail.com).</p>
 <p><b>Site ziyaretleri:</b> Reklam ya da takip çerezi kullanmıyoruz. Sunucu kayıtları güvenlik amacıyla en fazla 30 gün tutulur.</p>
@@ -16,4 +17,5 @@
 <p><b>Your rights:</b> For access, correction or deletion requests, write to <a href="mailto:softcorptr@gmail.com">softcorptr@gmail.com</a>.</p>
 <p><b>Content:</b> brief. publishes short summaries in its own words and always links to the original source. For content requests, write to <a href="mailto:softcorptr@gmail.com">softcorptr@gmail.com</a>.</p>
 {% endif %}
+</div></section>
 {% endblock %}
