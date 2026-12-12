@@ -58,16 +58,26 @@ def _resolve_target(client: httpx.Client, token: str) -> tuple[str, str]:
     if not _is_facebook_token(token):
         return API, "me"
     ig_id = os.getenv("INSTAGRAM_USER_ID", "").strip()
+    errors: list[str] = []
+
+    def note(path: str, r: httpx.Response) -> None:
+        if r.status_code >= 400:
+            errors.append(f"{path} → {r.status_code}: {r.text[:200]}")
+        elif not r.json().get("data"):
+            errors.append(f"{path} → boş liste")
+
     if not ig_id:
         # Unified Login: sistem kullanıcısı anahtarı, paylaşılan IG hesapları burada listelenir
         r = client.get(f"{FB_API}/{VERSION}/me/assigned_instagram_accounts",
                        params={"fields": "id,username", "access_token": token})
+        note("me/assigned_instagram_accounts", r)
         if r.status_code < 400 and r.json().get("data"):
             ig_id = r.json()["data"][0]["id"]
     if not ig_id:
         for path in ("me/accounts", "me/assigned_pages"):
             r = client.get(f"{FB_API}/{VERSION}/{path}",
                            params={"fields": "instagram_business_account", "access_token": token})
+            note(path, r)
             if r.status_code < 400:
                 for page in r.json().get("data", []):
                     if page.get("instagram_business_account"):
@@ -76,7 +86,9 @@ def _resolve_target(client: httpx.Client, token: str) -> tuple[str, str]:
             if ig_id:
                 break
     if not ig_id:
-        raise RuntimeError("Facebook anahtarı için Instagram hesabı bulunamadı; INSTAGRAM_USER_ID tanımlayın")
+        raise RuntimeError("Facebook anahtarı için Instagram hesabı bulunamadı; INSTAGRAM_USER_ID tanımlayın. "
+                           "Meta yanıtları: " + " | ".join(errors))
+    log.info("Instagram hesap id: %s", ig_id)
     return FB_API, ig_id
 
 
