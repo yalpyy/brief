@@ -126,9 +126,17 @@ def _wait_ready(client: httpx.Client, container_id: str, token: str, tries: int 
     raise RuntimeError("Instagram kapsayıcısı zamanında hazır olmadı")
 
 
+def _marker(date: str) -> Path:
+    return settings.data_dir / "instagram_published" / f"{date}.json"
+
+
+def is_published(date: str) -> bool:
+    return _marker(date).exists()
+
+
 def publish(ed: Edition, image_count: int, caption: str) -> str:
     """Carousel'i paylaşır, paylaşılan gönderinin id'sini döndürür."""
-    marker = settings.data_dir / "instagram_published" / f"{ed.date}.json"
+    marker = _marker(ed.date)
     if marker.exists():
         log.info("Instagram: %s zaten paylaşılmış, atlanıyor", ed.date)
         return json.loads(marker.read_text())["media_id"]
