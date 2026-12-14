@@ -125,6 +125,24 @@ def _post(client: httpx.Client, path: str, token: str, api: str = API, **data) -
     return r.json()
 
 
+ITEM_RETRIES = 3
+ITEM_RETRY_DELAY = 30
+
+
+def _post_retry(client: httpx.Client, path: str, token: str, api: str = API, **data) -> dict:
+    """Görsel öğesi oluştururken Meta bazen görseli indirirken zaman aşımına düşüyor
+    (ör. hata 2207003 "Medyanın indirilmesi çok uzun sürüyor"). Birkaç kez yeniden dener."""
+    for attempt in range(ITEM_RETRIES):
+        try:
+            return _post(client, path, token, api, **data)
+        except (RuntimeError, httpx.HTTPError) as e:
+            if attempt == ITEM_RETRIES - 1:
+                raise
+            log.warning("Instagram öğesi oluşturulamadı (deneme %d/%d): %s", attempt + 1, ITEM_RETRIES, e)
+            time.sleep(ITEM_RETRY_DELAY)
+    raise AssertionError("unreachable")
+
+
 def _wait_ready(client: httpx.Client, container_id: str, token: str, tries: int = 10, delay: int = 30,
                 api: str = API) -> None:
     for _ in range(tries):
@@ -158,7 +176,7 @@ def publish(ed: Edition, image_count: int, caption: str) -> str:
         api, who = _resolve_target(client, token)
         children = []
         for i in range(1, min(image_count, 10) + 1):
-            res = _post(client, f"{who}/media", token, api, image_url=f"{base}/{i:02d}.jpg", is_carousel_item="true")
+            res = _post_retry(client, f"{who}/media", token, api, image_url=f"{base}/{i:02d}.jpg", is_carousel_item="true")
             children.append(res["id"])
         for cid in children:
             _wait_ready(client, cid, token, tries=6, delay=10, api=api)

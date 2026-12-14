@@ -54,3 +54,27 @@ def test_publish_carousel(monkeypatch):
 def test_disabled_without_token(monkeypatch):
     monkeypatch.delenv("INSTAGRAM_ACCESS_TOKEN")
     assert not ig_publish.enabled()
+
+
+def test_item_creation_retries_on_media_timeout(monkeypatch):
+    calls = []
+    failed = {"n": 0}
+    base = make_client(calls)
+
+    def flaky(**kw):
+        client = base(**kw)
+        orig = client.post
+
+        def post(url, *a, **k):
+            if "is_carousel_item" in str(k.get("data", {})) and failed["n"] == 0:
+                failed["n"] += 1
+                return httpx.Response(400, json={"error": {"message": "Timeout", "error_subcode": 2207003}},
+                                      request=httpx.Request("POST", url))
+            return orig(url, *a, **k)
+
+        client.post = post
+        return client
+
+    monkeypatch.setattr(ig_publish.httpx, "Client", flaky)
+    assert ig_publish.publish(sample_edition(), 8, "caption") == "post1"
+    assert failed["n"] == 1
