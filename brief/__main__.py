@@ -35,16 +35,61 @@ def cmd_run(date: str | None = None) -> None:
     log.info("Tamam: %s/sayi/%s/", settings.site_url, ed.date)
 
 
-def _publish_instagram(ed) -> None:
+def _publish_instagram(ed) -> bool:
+    """Paylaşır; başarılıysa (ya da paylaşım kapalıysa) True, hata olursa False döndürür."""
     from . import ig_publish, instagram
 
     if not ig_publish.enabled():
         log.info("Instagram otomatik paylaşım kapalı (INSTAGRAM_ACCESS_TOKEN yok)")
-        return
+        return True
     try:
         ig_publish.publish(ed, instagram.image_count(ed), instagram.caption(ed))
+        return True
     except Exception as e:  # noqa: BLE001
         log.error("Instagram paylaşımı başarısız: %s", e)
+        return False
+
+
+IG_RETRIES = 6  # paylaşım başarısızsa 20 dakika arayla tekrar dene (yaklaşık 2 saat)
+IG_RETRY_DELAY = 1200
+
+
+def _retry_instagram(date: str) -> None:
+    """Sayı yayında ama Instagram paylaşımı olmadıysa birkaç kez daha dener."""
+    from . import ig_publish
+
+    for attempt in range(IG_RETRIES):
+        ed = next((e for e in store.load_all() if e.date == date), None)
+        if not ed or not ig_publish.enabled() or ig_publish.is_published(date):
+            return
+        time.sleep(IG_RETRY_DELAY)
+        log.info("Instagram yeniden deneniyor (%d/%d)", attempt + 1, IG_RETRIES)
+        if _publish_instagram(ed):
+            return
+    log.error("Instagram: %s sayısı %d denemeden sonra paylaşılamadı", date, IG_RETRIES)
+
+
+def _catch_up(now: datetime) -> None:
+    """Konteyner yeniden başlarsa (ör. redeploy) bugünün kaçan işlerini tamamlar."""
+    from . import ig_publish, pipeline
+
+    hh, mm = (int(x) for x in settings.run_at.split(":"))
+    if (now.hour, now.minute) < (hh, mm):
+        return
+    date = pipeline.today()
+    ed = next((e for e in store.load_all() if e.date == date), None)
+    if ed is None:
+        log.info("Bugünün sayısı yok, şimdi üretiliyor")
+        try:
+            cmd_run()
+        except Exception as e:  # noqa: BLE001
+            log.exception("Telafi çalışması başarısız: %s", e)
+            return
+    elif ig_publish.enabled() and not ig_publish.is_published(date):
+        log.info("Bugünün sayısı Instagram'da yok, şimdi paylaşılıyor")
+        if _publish_instagram(ed):
+            return
+    _retry_instagram(date)
 
 
 def cmd_instagram_publish(date: str | None = None) -> None:
@@ -90,8 +135,11 @@ def _next_run(now: datetime) -> datetime:
 
 
 def cmd_schedule() -> None:
+    from . import pipeline
+
     tz = ZoneInfo(settings.timezone)
     site.build()  # konteyner açılınca mevcut sayılarla siteyi hazırla
+    _catch_up(datetime.now(tz))
     while True:
         nxt = _next_run(datetime.now(tz))
         log.info("Sonraki çalışma: %s", nxt.isoformat())
@@ -99,6 +147,7 @@ def cmd_schedule() -> None:
         for attempt in range(3):
             try:
                 cmd_run()
+                _retry_instagram(pipeline.today())
                 break
             except Exception as e:  # noqa: BLE001
                 log.exception("Çalışma başarısız (deneme %d/3): %s", attempt + 1, e)

@@ -58,16 +58,26 @@ def _resolve_target(client: httpx.Client, token: str) -> tuple[str, str]:
     if not _is_facebook_token(token):
         return API, "me"
     ig_id = os.getenv("INSTAGRAM_USER_ID", "").strip()
+    errors: list[str] = []
+
+    def note(path: str, r: httpx.Response) -> None:
+        if r.status_code >= 400:
+            errors.append(f"{path} → {r.status_code}: {r.text[:200]}")
+        elif not r.json().get("data"):
+            errors.append(f"{path} → boş liste")
+
     if not ig_id:
         # Unified Login: sistem kullanıcısı anahtarı, paylaşılan IG hesapları burada listelenir
         r = client.get(f"{FB_API}/{VERSION}/me/assigned_instagram_accounts",
                        params={"fields": "id,username", "access_token": token})
+        note("me/assigned_instagram_accounts", r)
         if r.status_code < 400 and r.json().get("data"):
             ig_id = r.json()["data"][0]["id"]
     if not ig_id:
         for path in ("me/accounts", "me/assigned_pages"):
             r = client.get(f"{FB_API}/{VERSION}/{path}",
                            params={"fields": "instagram_business_account", "access_token": token})
+            note(path, r)
             if r.status_code < 400:
                 for page in r.json().get("data", []):
                     if page.get("instagram_business_account"):
@@ -76,7 +86,9 @@ def _resolve_target(client: httpx.Client, token: str) -> tuple[str, str]:
             if ig_id:
                 break
     if not ig_id:
-        raise RuntimeError("Facebook anahtarı için Instagram hesabı bulunamadı; INSTAGRAM_USER_ID tanımlayın")
+        raise RuntimeError("Facebook anahtarı için Instagram hesabı bulunamadı; INSTAGRAM_USER_ID tanımlayın. "
+                           "Meta yanıtları: " + " | ".join(errors))
+    log.info("Instagram hesap id: %s", ig_id)
     return FB_API, ig_id
 
 
@@ -113,6 +125,24 @@ def _post(client: httpx.Client, path: str, token: str, api: str = API, **data) -
     return r.json()
 
 
+ITEM_RETRIES = 3
+ITEM_RETRY_DELAY = 30
+
+
+def _post_retry(client: httpx.Client, path: str, token: str, api: str = API, **data) -> dict:
+    """Görsel öğesi oluştururken Meta bazen görseli indirirken zaman aşımına düşüyor
+    (ör. hata 2207003 "Medyanın indirilmesi çok uzun sürüyor"). Birkaç kez yeniden dener."""
+    for attempt in range(ITEM_RETRIES):
+        try:
+            return _post(client, path, token, api, **data)
+        except (RuntimeError, httpx.HTTPError) as e:
+            if attempt == ITEM_RETRIES - 1:
+                raise
+            log.warning("Instagram öğesi oluşturulamadı (deneme %d/%d): %s", attempt + 1, ITEM_RETRIES, e)
+            time.sleep(ITEM_RETRY_DELAY)
+    raise AssertionError("unreachable")
+
+
 def _wait_ready(client: httpx.Client, container_id: str, token: str, tries: int = 10, delay: int = 30,
                 api: str = API) -> None:
     for _ in range(tries):
@@ -126,9 +156,17 @@ def _wait_ready(client: httpx.Client, container_id: str, token: str, tries: int 
     raise RuntimeError("Instagram kapsayıcısı zamanında hazır olmadı")
 
 
+def _marker(date: str) -> Path:
+    return settings.data_dir / "instagram_published" / f"{date}.json"
+
+
+def is_published(date: str) -> bool:
+    return _marker(date).exists()
+
+
 def publish(ed: Edition, image_count: int, caption: str) -> str:
     """Carousel'i paylaşır, paylaşılan gönderinin id'sini döndürür."""
-    marker = settings.data_dir / "instagram_published" / f"{ed.date}.json"
+    marker = _marker(ed.date)
     if marker.exists():
         log.info("Instagram: %s zaten paylaşılmış, atlanıyor", ed.date)
         return json.loads(marker.read_text())["media_id"]
@@ -138,7 +176,7 @@ def publish(ed: Edition, image_count: int, caption: str) -> str:
         api, who = _resolve_target(client, token)
         children = []
         for i in range(1, min(image_count, 10) + 1):
-            res = _post(client, f"{who}/media", token, api, image_url=f"{base}/{i:02d}.jpg", is_carousel_item="true")
+            res = _post_retry(client, f"{who}/media", token, api, image_url=f"{base}/{i:02d}.jpg", is_carousel_item="true")
             children.append(res["id"])
         for cid in children:
             _wait_ready(client, cid, token, tries=6, delay=10, api=api)
